@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070b1a" />
+  <title>Refugio</title>
+  <meta name="description" content="Un rincón nocturno y tranquilo: un cielo animado con la luna en su fase real, aurora, nieve y una cabaña en la montaña. Incluye un diario personal sin límites, respiración guiada, relajación, música ambiente generativa, un tarro de cosas buenas que se convierten en estrellas, constelaciones propias que suenan como melodías, cartas para el día siguiente y farolillos para soltar preocupaciones. Parecido a una app de meditación, de diario o de bienestar." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b1a'/%3E%3Cpath d='M40 14a18 18 0 1 0 10 32A20 20 0 0 1 40 14z' fill='%23ffd48a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- Cabecera -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" class="brand-moon" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.5A10 10 0 0 1 15 3z"/></svg>
+      <span>Refugio</span>
+    </div>
+    <div class="top-actions">
+      <button class="moon-info" id="moonInfo" title="La luna de hoy">
+        <span id="moonName">…</span>
+        <span class="dot">·</span>
+        <span id="moonPct">…</span>
+      </button>
+      <button class="moon-info look" data-action="hide" title="Solo cielo y reloj (H)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span>Mirar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inicio -->
+  <main class="home" id="home">
+    <p class="date" id="today"></p>
+    <p class="sky-note" id="skyNote" hidden></p>
+    <h1 id="greeting">Buenas noches</h1>
+    <p class="phrase" id="phrase" title="Toca para otra frase"></p>
+
+    <div class="mood" id="mood">
+      <p class="mood-q">¿Cómo estás ahora mismo?</p>
+      <div class="mood-options" role="radiogroup" aria-label="Estado de ánimo">
+        <button data-mood="1" class="orb m1" role="radio"><i></i><span>Fatal</span></button>
+        <button data-mood="2" class="orb m2" role="radio"><i></i><span>De bajón</span></button>
+        <button data-mood="3" class="orb m3" role="radio"><i></i><span>Regular</span></button>
+        <button data-mood="4" class="orb m4" role="radio"><i></i><span>Bien</span></button>
+        <button data-mood="5" class="orb m5" role="radio"><i></i><span>Genial</span></button>
+      </div>
+      <div class="mood-answer" id="moodAnswer" hidden></div>
+    </div>
+
+    <p class="hint">Toca el cielo para pedir un deseo ✦</p>
+  </main>
+
+  <!-- Panel: Respirar -->
+  <section class="panel" id="panel-breath" aria-label="Respirar" hidden>
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h2>Respirar</h2>
+    <p class="sub">Sigue el círculo. No hay forma de hacerlo mal.</p>
+
+    <div class="breath-stage">
+      <svg class="breath-ring" viewBox="0 0 220 220" aria-hidden="true">
+        <circle cx="110" cy="110" r="104" class="ring-bg"/>
+        <circle cx="110" cy="110" r="104" class="ring-fg" id="breathRing"/>
+      </svg>
+      <div class="breath-orb" id="breathOrb"></div>
+      <div class="breath-text">
+        <strong id="breathLabel">Listo cuando quieras</strong>
+        <span id="breathCount"></span>
+      </div>
+    </div>
+
+    <div class="chips" id="breathPatterns">
+      <button class="chip active" data-pattern="box">Caja · 4‑4‑4‑4</button>
+      <button class="chip" data-pattern="478">Relajante · 4‑7‑8</button>
+      <button class="chip" data-pattern="coherence">Coherencia · 5‑5</button>
+      <button class="chip" data-pattern="sigh">Suspiro doble</button>
+    </div>
+    <p class="pattern-desc" id="patternDesc"></p>
+    <div class="chips small" id="breathDur">
+      <button class="chip" data-min="1">1 min</button>
+      <button class="chip active" data-min="3">3 min</button>
+      <button class="chip" data-min="5">5 min</button>
+      <button class="chip" data-min="0">Sin fin</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="breathToggle">Empezar</button>
+      <label class="check"><input type="checkbox" id="breathChime" checked /> Sonido suave</label>
+    </div>
+
+    <hr />
+    <h3>Relajación guiada</h3>
+    <p class="muted" style="margin:0 0 14px;line-height:1.5">Unos cuatro minutos recorriendo el cuerpo de los pies a la cabeza. Ideal justo antes de dormir. Solo tienes que leer, o escuchar.</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="guideStart">Empezar relajación</button>
+      <label class="check"><input type="checkbox" id="guideVoice" /> Leer en voz alta</label>
+    </div>
+  </section>
+
+  <!-- Panel: Tarro -->
+  <section class="panel" id="panel-jar" aria-label="Tarro de cosas buenas" hidden>
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h2>Tarro de cosas buenas</h2>
+    <p class="sub">Algo pequeño que haya salido bien. Cada cosa se convierte en una estrella dorada en tu cielo.</p>
+
+    <div class="jar-wrap">
+      <svg class="jar" viewBox="0 0 160 200" aria-hidden="true">
+        <defs>
+          <clipPath id="jarClip"><path d="M40 44 Q28 52 28 76 L28 170 Q28 188 46 188 L114 188 Q132 188 132 170 L132 76 Q132 52 120 44 Z"/></clipPath>
+          <linearGradient id="glass" x1="0" x2="1">
+            <stop offset="0" stop-color="#9fb4ff" stop-opacity=".18"/>
+            <stop offset=".5" stop-color="#9fb4ff" stop-opacity=".05"/>
+            <stop offset="1" stop-color="#9fb4ff" stop-opacity=".16"/>
+          </linearGradient>
+        </defs>
+        <rect x="44" y="18" width="72" height="18" rx="5" class="lid"/>
+        <path d="M40 44 Q28 52 28 76 L28 170 Q28 188 46 188 L114 188 Q132 188 132 170 L132 76 Q132 52 120 44 Z" fill="url(#glass)" class="glass"/>
+        <g id="jarLights" clip-path="url(#jarClip)"></g>
+        <path d="M42 70 Q40 110 44 160" class="shine"/>
+        <rect x="40" y="36" width="80" height="10" rx="4" class="neck"/>
+      </svg>
+      <div class="jar-side">
+        <p class="jar-count" id="jarCount">0 cosas buenas</p>
+        <button class="btn" id="jarShake">Sacudir el tarro</button>
+        <blockquote class="jar-pick" id="jarPick" hidden></blockquote>
+      </div>
+    </div>
+
+    <form class="jar-form" id="jarForm" autocomplete="off">
+      <input id="jarInput" maxlength="140" placeholder="Hoy me ha salido bien…" aria-label="Cosa buena" />
+      <button class="btn primary" type="submit">Guardar</button>
+    </form>
+    <div class="jar-ideas" id="jarIdeas"></div>
+
+    <details class="jar-list-wrap">
+      <summary>Ver todas</summary>
+      <ul class="jar-list" id="jarList"></ul>
+    </details>
+
+    <hr />
+    <h3>Tus últimos días</h3>
+    <div class="mood-history" id="moodHistory"></div>
+    <p class="muted stats" id="stats"></p>
+
+    <hr />
+    <h3>Carta para mañana</h3>
+    <div id="letterBox"></div>
+    <details class="jar-list-wrap" id="pastLetters" hidden>
+      <summary></summary>
+      <div class="past-letters" id="pastLettersList"></div>
+    </details>
+
+    <hr />
+    <h3>Tus datos</h3>
+    <p class="muted" style="margin:0 0 12px;line-height:1.5">Todo se guarda solo en este navegador, en este dispositivo. No hay cuentas y nadie más recibe lo que escribes. Ten en cuenta que no va cifrado: si compartes el dispositivo, otra persona podría leerlo. Y si borras los datos del navegador, se pierde, así que guarda una copia de vez en cuando.</p>
+    <div class="row" style="justify-content:flex-start;margin-top:0">
+      <button class="btn small" id="exportBtn">Descargar copia</button>
+      <label class="btn small" style="cursor:pointer">Restaurar copia<input type="file" id="importFile" accept=".json,application/json" hidden /></label>
+    </div>
+    <div class="sealed" id="restoreConfirm" style="margin-top:12px" hidden>
+      <div>Esto sustituirá todo lo que tienes aquí (tarro, ánimos, cartas, constelaciones y diario) por lo de la copia.
+        <div class="row" style="margin-top:10px;justify-content:flex-start">
+          <button class="btn small primary" id="restoreYes">Sí, restaurar</button>
+          <button class="btn small" id="restoreNo">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel: Soltar -->
+  <section class="panel" id="panel-release" aria-label="Soltar" hidden>
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h2>Soltar</h2>
+    <p class="sub">Escribe algo que te pese esta noche. No se guarda en ningún sitio: se lo lleva un farolillo y desaparece en el cielo.</p>
+    <form id="releaseForm" autocomplete="off">
+      <textarea class="letter-input" id="releaseText" maxlength="160" placeholder="Me preocupa que…" aria-label="Preocupación"></textarea>
+      <div class="row">
+        <span class="muted" id="releaseCount">0 / 160</span>
+        <button class="btn primary" type="submit">Soltar el farolillo</button>
+      </div>
+    </form>
+    <p class="muted release-note">No hace que el problema desaparezca, pero ponerle palabras ya lo hace un poco más pequeño. Para esta noche, basta con eso.</p>
+  </section>
+
+  <!-- Panel: Diario -->
+  <section class="panel wide" id="panel-diary" aria-label="Diario" hidden>
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <div class="diary">
+      <aside class="diary-side">
+        <h2>Diario</h2>
+        <p class="sub">Sin límites: escribe todo lo que quieras, las veces que quieras. Se guarda solo, mientras escribes.</p>
+        <button class="btn primary small" id="diaryNew">+ Nueva entrada</button>
+        <input type="search" class="diary-search" id="diarySearch" placeholder="Buscar en el diario…" aria-label="Buscar en el diario" />
+        <div class="diary-list" id="diaryList"></div>
+        <div class="diary-foot">
+          <span class="muted" id="diaryTotal"></span>
+          <button class="link" id="diaryExport">Descargar mi diario (.txt)</button>
+        </div>
+      </aside>
+      <div class="diary-main">
+        <div class="diary-head">
+          <button class="link diary-back" id="diaryBack">‹ Entradas</button>
+          <time id="diaryDate"></time>
+          <span class="diary-status" id="diaryStatus"></span>
+        </div>
+        <input class="diary-title" id="diaryTitle" placeholder="Título (opcional)" maxlength="120" aria-label="Título" />
+        <textarea class="diary-text" id="diaryText" spellcheck="true" aria-label="Texto del diario"></textarea>
+        <div class="diary-tools">
+          <span class="muted" id="diaryWords"></span>
+          <span class="spacer"></span>
+          <button class="btn small" id="diaryPrompt">Dame una idea</button>
+          <button class="btn small" id="diaryFocus">Pantalla completa</button>
+          <button class="btn small" id="diaryDelete">Borrar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel: Constelaciones -->
+  <section class="panel" id="panel-const" aria-label="Constelaciones" hidden>
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h2>Tus constelaciones</h2>
+    <p class="sub">Une estrellas del cielo para dibujar tu propia constelación y ponerle nombre. Cada estrella suena según su altura (las de arriba, más agudas), así que cada constelación es también una melodía. Se quedan en tu cielo: tócalas cuando quieras para oírlas.</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn primary" id="constNew">✦ Dibujar una constelación</button>
+      <button class="btn small" id="constAll">Escuchar todas</button>
+    </div>
+    <div class="const-list" id="constList"></div>
+  </section>
+
+  <!-- Panel: Sonido -->
+  <section class="panel" id="panel-sound" aria-label="Sonido" hidden>
+    <button class="close" data-close aria-label="Cerrar">×</button>
+    <h2>Sonido</h2>
+    <p class="sub">Música que se inventa sola mientras suena. Nunca se repite igual.</p>
+    <div class="chips" id="presets">
+      <button class="chip" data-preset="noche">Noche tranquila</button>
+      <button class="chip" data-preset="lluvia">Lluvia en la cabaña</button>
+      <button class="chip" data-preset="mar">Junto al mar</button>
+      <button class="chip" data-preset="musica">Solo música</button>
+      <button class="chip" data-preset="silencio">Silencio</button>
+    </div>
+    <div class="mixer" id="mixer"></div>
+    <div class="row">
+      <label class="select">Apagar en
+        <select id="sleepTimer">
+          <option value="0">nunca</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="60">1 hora</option>
+        </select>
+      </label>
+      <span class="muted" id="sleepLeft"></span>
+    </div>
+  </section>
+
+  <!-- Dock -->
+  <nav class="dock" aria-label="Navegación">
+    <button data-panel="home" class="active" title="Cielo">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+      <span>Cielo</span>
+    </button>
+    <button data-panel="diary" title="Diario">
+      <svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6M9 11h4"/></svg>
+      <span>Diario</span>
+    </button>
+    <button data-panel="breath" title="Respirar">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>
+      <span>Respirar</span>
+    </button>
+    <button data-panel="jar" title="Tarro">
+      <svg viewBox="0 0 24 24"><path d="M8 3h8v3H8z"/><path d="M8 6c-2 1-3 2.5-3 5v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8c0-2.5-1-4-3-5"/><circle cx="10" cy="14" r="1"/><circle cx="14" cy="11" r="1"/><circle cx="13.5" cy="17" r="1"/></svg>
+      <span>Tarro</span>
+    </button>
+    <button data-panel="release" title="Soltar">
+      <svg viewBox="0 0 24 24"><path d="M8 5h8l1 9H7z"/><path d="M7 14c.5 3 2.5 4 5 4s4.5-1 5-4"/><path d="M12 18v3"/><path d="M10 9h4"/></svg>
+      <span>Soltar</span>
+    </button>
+    <button data-panel="const" title="Constelaciones">
+      <svg viewBox="0 0 24 24"><path d="M4 17l5-6 5 3 6-9"/><circle cx="4" cy="17" r="1.6"/><circle cx="9" cy="11" r="1.6"/><circle cx="14" cy="14" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>
+      <span>Constelar</span>
+    </button>
+    <button data-panel="sound" title="Sonido">
+      <svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+      <span>Sonido</span>
+    </button>
+  </nav>
+
+  <!-- Barra del modo dibujo de constelaciones -->
+  <div class="draw-bar" id="drawBar" hidden>
+    <div id="drawTools" class="draw-row">
+      <span id="drawCount"></span>
+      <button class="btn small" id="drawUndo">Deshacer</button>
+      <button class="btn small" id="drawCancel">Cancelar</button>
+      <button class="btn small primary" id="drawDone">Terminar</button>
+    </div>
+    <div id="drawName" class="draw-row" hidden>
+      <span>¿Cómo se llama?</span>
+      <input id="drawNameInput" maxlength="40" aria-label="Nombre de la constelación" />
+      <button class="btn small primary" id="drawSave">Guardar en el cielo</button>
+    </div>
+  </div>
+
+  <div class="guide" id="guide" hidden>
+    <p class="guide-text" id="guideText"></p>
+    <div class="guide-bar"><i id="guideBar"></i></div>
+    <button class="btn small" id="guideStop">Terminar</button>
+  </div>
+  <div class="clock" id="clock" aria-hidden="true"><span id="clockTime"></span><small id="clockDate"></small></div>
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal de carta -->
+  <div class="modal" id="modal" hidden>
+    <div class="letter" role="dialog" aria-modal="true">
+      <div class="letter-body" id="letterBody"></div>
+      <button class="btn primary" id="modalClose">Gracias</button>
+    </div>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/breath.js"></script>
+  <script src="js/jar.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/diary.js"></script>
+  <script src="js/constellations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
